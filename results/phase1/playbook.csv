@@ -1,0 +1,11 @@
+asset,reaction,surprise,n,n_nonzero_surprise,move_bps_per_10bps,ci_lo,ci_hi,p_perm,q_bh,reliability,why_not_usable,holds_with_other_surprise,holds_in_later_period,reading
+2y yield,y2_chg_bps,surprise_decision_bps,41,32,9.445199557201246,4.565646968228117,13.584239188017271,0.00044997750112494374,0.0006428250016070624,usable,,False,False,"association measured afterwards, not a forecast"
+2y yield,y2_chg_bps,path_6m_bps,41,39,6.575481865051504,5.115681885750795,8.45167330982881,4.999750012499375e-05,0.00016665833374997915,usable,,True,True,"association measured afterwards, not a forecast"
+3y yield,y3_chg_bps,surprise_decision_bps,41,32,8.354527868284013,3.1031724870174227,12.625850462950778,0.0007999600019999,0.000999950002499875,usable,,False,False,"association measured afterwards, not a forecast"
+3y yield,y3_chg_bps,path_6m_bps,41,39,6.298847078644233,4.843115486979511,8.202555115920958,4.999750012499375e-05,0.00016665833374997915,usable,,True,True,"association measured afterwards, not a forecast"
+10y yield,y10_chg_bps,surprise_decision_bps,41,32,4.754890234621215,-1.6380777161263254,8.319172835266565,0.030748462576871156,0.030748462576871156,weak,interval includes zero,False,False,"association measured afterwards, not a forecast"
+10y yield,y10_chg_bps,path_6m_bps,41,39,4.50402852826353,2.98750940726637,6.33566953969105,9.99950002499875e-05,0.00016665833374997915,usable,,True,True,"association measured afterwards, not a forecast"
+AUD/USD,audusd_to_1500_bps,surprise_decision_bps,41,32,22.46270237832995,7.755090478973513,37.377800993509894,0.0010499475026248687,0.001166608336249854,usable,,False,False,"association measured afterwards, not a forecast"
+AUD/USD,audusd_to_1500_bps,path_6m_bps,41,39,12.162340797706769,6.915092863742469,22.22105084335891,9.99950002499875e-05,0.00016665833374997915,usable,,True,True,"association measured afterwards, not a forecast"
+ASX 200,asx200_to_1500_bps,surprise_decision_bps,41,32,-27.89924218900689,-39.92412398812634,-10.39206388383543,9.99950002499875e-05,0.00016665833374997915,usable,,False,False,"association measured afterwards, not a forecast"
+ASX 200,asx200_to_1500_bps,path_6m_bps,41,39,-18.27057212498872,-22.63088140790547,-14.624524237034997,4.999750012499375e-05,0.00016665833374997915,usable,,True,True,"association measured afterwards, not a forecast"

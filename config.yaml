@@ -1,0 +1,89 @@
+# All settings live here. The headline family and the reliability rules were
+# written before the first regression was run. Checks added after seeing the data
+# are marked "added later".
+seed: 20261224
+
+paths:
+  cache: data/cache
+  outputs: outputs
+  cash_rate_html: data/raw/cash_rate.html          # manual fallback
+  asx_a_csv: data/raw/asx_a/ASX-COMBINED/ASX-COMBINED.csv
+  asx_a_daily: data/raw/asx_a/ASX_DAILY_DATA       # dated raw files behind asx_a_csv
+  asx_b_csv: data/raw/asx_b/combined-data/all_data.csv
+  yields_manual_csv: data/raw/f2-data.csv          # manual fallback
+  yields_manual_xlsx: data/raw/f02d.xlsx           # manual fallback
+
+urls:
+  cash_rate: https://www.rba.gov.au/statistics/cash-rate/
+  yields_csv: https://www.rba.gov.au/statistics/tables/csv/f2-data.csv
+  yields_xlsx: https://www.rba.gov.au/statistics/tables/xls/f02d.xlsx
+
+http:
+  timeout_s: 30
+  retries: 3
+  backoff_s: 2
+  user_agent: Mozilla/5.0 (research script)
+
+events:
+  first_effective_date: "2022-05-04"
+  last_decision_date: "2026-12-08"
+  expected_count: 43
+  timezone: Australia/Sydney
+  announce_time: "14:30"
+  presser_from: "2024-02-01"
+
+futures:
+  min_n2: 10                 # below this, use the next-month contract
+  path_horizons: [3, 6, 9, 12]
+  source_diff_warn_bps: 2
+  source_b_rounding: 0.005   # source B has 2 decimals, so equality with A allows this
+  plausible_rate: [-1.0, 15.0]  # outside this a value is reported, not dropped
+  stale_weekday_snapshots: 4
+  max_gap_days: 4
+  expected_unusable: ["2023-07-04", "2024-05-07"]
+
+yields:
+  tenors: [2, 3, 10]
+
+intraday:
+  instruments: [audusd, asx200]
+  window_start: "13:30"      # Sydney
+  window_end: "17:00"
+  baseline: "14:25"
+  # name: [from, to], Sydney clock times
+  windows:
+    to_1435: ["14:25", "14:35"]
+    to_1500: ["14:25", "15:00"]
+    to_1525: ["14:25", "15:25"]
+    presser: ["15:25", "16:30"]
+  spread_window: ["14:25", "14:35"]
+  max_staleness_min: 5
+  max_workers: 4
+  retries: 3
+  backoff_s: 2
+  timestamp_check_dates: ["2022-10-04", "2023-05-02", "2025-07-08"]
+
+analysis:
+  n_boot: 20000
+  n_perm: 20000
+  ci_level: 0.95
+  # Headline family for Benjamini-Hochberg: each reaction against each surprise,
+  # one regressor at a time.
+  headline_reactions: [y2_chg_bps, y3_chg_bps, y10_chg_bps, audusd_to_1500_bps, asx200_to_1500_bps]
+  headline_surprises: [surprise_decision_bps, path_6m_bps]
+  grid_exclude_date: "2022-10-04"
+  grid_workers: null         # null means os.cpu_count() - 2
+  grid_parallel: true        # measured with --benchmark-grid: 1.25 s against 2.72 s serial
+  # Added later. Up to June 2023 a futures snapshot holds the previous business
+  # day's settlement, afterwards its own day's, so the two periods are also
+  # estimated separately.
+  consistent_snapshots_from: "2023-08-01"
+  outliers_labelled: 8
+  # Reliability label rules, fixed in advance.
+  # usable: every condition holds. weak: interval excludes zero or raw p is
+  # below weak_p, but some usable condition fails. Otherwise no evidence.
+  reliability:
+    min_n: 20
+    bh_q: 0.10
+    weak_p: 0.10
+    max_loo_shift: 0.50      # largest leave-one-out change / full-sample slope
