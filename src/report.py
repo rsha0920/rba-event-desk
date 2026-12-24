@@ -254,6 +254,8 @@ def write_summary(data: pd.DataFrame, tables: dict, run: Path, cfg: dict) -> Non
         "95% interval": _span(sens["ci_lo"], sens["ci_hi"])})
     checkable = data[usable & data["path_6m_last_trade"].notna()]
     untraded = int((checkable["path_6m_last_trade"] < checkable[KEY]).sum())
+    confirmed, unknown = len(checkable) - untraded, int(usable.sum()) - len(checkable)
+    same_day = int((checkable["path_6m_last_trade"] == checkable[KEY]).sum())
     verdict = _verdicts(play)
     audit = ROOT / "audit" / "findings.md"
     cut = cfg["analysis"]["consistent_snapshots_from"]
@@ -280,7 +282,10 @@ because the RBA published none for the Monday.
 - **The yield results are a consistency check, not a finding.** Futures and 2 or 3 year yields both price \
 the expected cash rate over overlapping months and days, so a strong link is expected.
 - **Some path prices are settlement marks.** Of {len(checkable)} usable decisions where last trades can be \
-seen, the 6-month contract last traded before the decision in {untraded}.
+seen, the 6-month contract last traded before the decision in {untraded}. Only {confirmed} have a confirmed trade \
+on or after the decision day, {same_day} of them on the day itself at an unknown time, and for the other {unknown} \
+usable decisions nothing is known. The `traded` check below therefore cannot show \
+that the results are free of this problem.
 - **The ASX 200 is a CFD**, not the cash index or the futures contract.
 - **"Usable" as a label** means it passed rules set before the regressions were run. It does not mean tradable.
 
@@ -331,7 +336,10 @@ The press conference rows use only decisions that had one.
 ## Sensitivity checks
 
 Added after the data were seen. `before` and `after` are either side of {cut}. `traded` leaves out decisions \
-whose 6-month contract is known to have last traded before the decision.
+whose 6-month contract is known to have last traded before the decision. Despite its name, only {confirmed} of the \
+{confirmed + unknown} decisions left have a confirmed trade on or after the decision day, and {same_day} of those were on the day itself, \
+possibly before 14:30. The other {unknown} are unknown, so \
+these rows are weak evidence about stale prices.
 
 {_table(sens)}
 

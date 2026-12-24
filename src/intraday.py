@@ -12,6 +12,8 @@ blank and an issue row says why.
 """
 from __future__ import annotations
 
+import argparse
+import json
 import logging
 import os
 import time
@@ -32,7 +34,9 @@ from src.schema import (
     UTC_DTYPE,
     conform,
     make_issues,
+    load_config,
     resolve,
+    setup_logging,
     sydney_to_utc,
 )
 
@@ -57,6 +61,13 @@ SideFetcher = Callable[[str, str, datetime, datetime, int, dict], pd.DataFrame]
 
 class DownloadError(RuntimeError):
     """The feed could not be read. Not the same as the feed having no bars."""
+
+
+FEED_GAP = "feed gap"
+
+
+class IncompleteBars(DownloadError):
+    """Minutes are missing from a window that must be whole for the job at hand."""
 
 
 # --------------------------------------------------------------------------
@@ -228,6 +239,65 @@ def cache_path(decision_date, instrument: str, cfg: dict) -> Path:
     return resolve(cfg, "cache") / MODULE / f"{instrument}_{day}_{span}.csv"
 
 
+def missing_minutes(bars: pd.DataFrame, day, cfg: dict, window: str = "required_minutes") -> list[str]:
+    """Sydney start times in a configured window that have no two-sided bar."""
+    tz = cfg["events"]["timezone"]
+    start, end = (sydney_to_utc(day, t, tz) for t in cfg["intraday"][window])
+    want = pd.date_range(start, end, freq=BAR, inclusive="left")
+    have = pd.DatetimeIndex(bars.loc[bars["bid_close"].notna() & bars["ask_close"].notna(), "ts_utc"])
+    return list(want.difference(have).tz_convert(tz).strftime("%H:%M"))
+
+
+def require_minutes(bars: pd.DataFrame, day, instrument: str, cfg: dict, window: str) -> None:
+    """Raise IncompleteBars if the window has a gap. Empty bars are left to the caller."""
+    gaps = [] if bars.empty else missing_minutes(bars, day, cfg, window)
+    if gaps:
+        raise IncompleteBars(f"{instrument} {pd.Timestamp(day).date()}: no price for {', '.join(gaps)} Sydney, "
+                             f"and every minute from {' to '.join(cfg['intraday'][window])} is needed")
+
+
+def _flag_path(path: Path) -> Path:
+    return path.with_suffix(".gaps.json")
+
+
+def _settled(path: Path, gaps: list[str], end: pd.Timestamp, cfg: dict) -> bool:
+    """True if the feed gap flag lists exactly these minutes and was checked long enough after the meeting.
+
+    A flag that cannot be read is not trusted, so the day is downloaded again.
+    """
+    try:
+        flag = json.loads(_flag_path(path).read_text(encoding="utf-8"))
+        late = pd.Timestamp(flag["checked_utc"]) - end > pd.Timedelta(days=cfg["intraday"]["gap_settled_days"])
+        return bool(late and flag["flag"] == FEED_GAP and flag["missing"] == gaps)
+    except FileNotFoundError:
+        return False
+    except (ValueError, KeyError, TypeError) as exc:
+        log.warning("%s cannot be read, not trusted: %r", _flag_path(path).name, exc)
+        return False
+
+
+def _cut_off(bars: pd.DataFrame, day, cfg: dict) -> bool:
+    """True if the bars start or stop too soon, which is a broken download and not a feed gap."""
+    icfg = cfg["intraday"]
+    at = partial(sydney_to_utc, day, tz=cfg["events"]["timezone"])
+    last_needed = max(at(to) for _, to in icfg["windows"].values()) - pd.Timedelta(minutes=icfg["max_staleness_min"])
+    both = bars.loc[bars["bid_close"].notna() & bars["ask_close"].notna(), "ts_utc"]
+    return both.empty or both.min() >= at(icfg["required_minutes"][0]) or both.max() + BAR < last_needed
+
+
+def _read_cached(path: Path) -> pd.DataFrame:
+    raw = pd.read_csv(path)
+    raw["ts_utc"] = pd.to_datetime(raw["ts_utc"], utc=True)
+    return clean_bars(conform(raw, RAW_COLS))
+
+
+def check_cache(cfg: dict) -> tuple[int, dict[str, list[str]]]:
+    """(files checked, {file name: missing minutes}) for the minute bar cache."""
+    files = sorted((resolve(cfg, "cache") / MODULE).glob("*.csv"))
+    found = {p.name: missing_minutes(_read_cached(p), p.stem.split("_")[1], cfg) for p in files}
+    return len(files), {name: gaps for name, gaps in found.items() if gaps}
+
+
 def _is_complete(bars: pd.DataFrame, day, cfg: dict) -> bool:
     """True if every price and spread can be computed, so nothing looks cut off.
 
@@ -246,31 +316,65 @@ def fetch_event_bars(
 ) -> pd.DataFrame:
     """Clean BAR_COLS bars for one event day, from the cache when present.
 
-    Raises DownloadError if the feed failed. Returns an empty frame if the feed
-    answered and had nothing.
+    Missing minutes in intraday.required_minutes are retried. If the last two
+    downloads have the same gap, it is in the feed: the bars are saved as they
+    came, with a .gaps.json flag beside them that lists the minutes. Nothing is
+    filled. Bars with a flag are returned like any others, so each job must apply
+    its own rule, with require_minutes or a staleness limit. A flag from soon
+    after the meeting is not trusted, and the day is downloaded again. A download
+    that starts late or stops early is never saved, and a worse download never
+    replaces a cached file.
+
+    Raises DownloadError if the feed failed, and IncompleteBars if the gaps keep
+    changing. Returns an empty frame if the feed answered and had nothing.
     """
     path = cache_path(decision_date, instrument, cfg)
-    if path.exists():
-        raw = pd.read_csv(path)
-        raw["ts_utc"] = pd.to_datetime(raw["ts_utc"], utc=True)
-        return clean_bars(conform(raw, RAW_COLS))
-
+    name = f"{instrument} {pd.Timestamp(decision_date).date()}"
     icfg, tz = cfg["intraday"], cfg["events"]["timezone"]
     start = sydney_to_utc(decision_date, icfg["window_start"], tz)
     end = sydney_to_utc(decision_date, icfg["window_end"], tz)
-    raw = fetch_raw(instrument, start, end, cfg, fetch_side, sleep)
-    bars = clean_bars(raw)
-    name = f"{instrument} {pd.Timestamp(decision_date).date()}"
+    old = _read_cached(path) if path.exists() else None
+    if old is not None:
+        gaps = missing_minutes(old, decision_date, cfg)
+        if not gaps or (_settled(path, gaps, end, cfg) and not _cut_off(old, decision_date, cfg)):
+            return old
+        log.warning("%s: cached file has gaps without a settled flag, downloading again: %s", name, ", ".join(gaps))
+
+    before = None
+    for attempt in range(icfg["retries"] + 1):
+        if attempt:
+            sleep(icfg["backoff_s"] * 2 ** (attempt - 1))
+        raw = fetch_raw(instrument, start, end, cfg, fetch_side, sleep)
+        bars = clean_bars(raw)
+        gaps = [] if bars.empty else missing_minutes(bars, decision_date, cfg)
+        if not gaps:
+            break
+        log.warning("%s attempt %d: minutes missing: %s", name, attempt + 1, ", ".join(gaps))
+        same, before = gaps == before, gaps
+    if gaps and not same:
+        raise IncompleteBars(f"{name}: minutes missing after {attempt + 1} downloads, and not the same ones each "
+                             f"time, last {', '.join(gaps)} Sydney. Nothing was saved")
     log.info("%s: %d raw bars, %d usable, feed v%s", name, len(raw), len(bars),
              raw["feed_version"].iloc[0] if len(raw) else "none")
 
-    if not _is_complete(bars, decision_date, cfg):
+    whole = not gaps and _is_complete(bars, decision_date, cfg)
+    if old is not None and not whole and not old["ts_utc"].isin(bars["ts_utc"]).all():
+        log.warning("%s: the new download lacks minutes the cached file has, cached file kept", name)
+        return old
+    if not whole and (not gaps or _cut_off(bars, decision_date, cfg)):
         log.warning("%s: empty or partial, not cached", name)
         return bars
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     raw.to_csv(tmp, index=False)
     os.replace(tmp, path)  # a killed run never leaves half a file behind
+    if gaps:
+        flag = {"flag": FEED_GAP, "missing": gaps, "checked_utc": pd.Timestamp.now(tz="UTC").isoformat()}
+        tmp.write_text(json.dumps(flag), encoding="utf-8")
+        os.replace(tmp, _flag_path(path))
+        log.warning("%s: feed gap, saved with a flag: %s", name, ", ".join(gaps))
+    else:
+        _flag_path(path).unlink(missing_ok=True)
     return bars
 
 
@@ -344,3 +448,21 @@ def timestamp_check(cfg: dict, instrument: str = "audusd", before: int = 3, afte
             "change_bps": moves[near].to_numpy(),
         }))
     return pd.concat(out, ignore_index=True).astype({KEY: DATE_DTYPE})
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description="List cached minute bar files with missing minutes.")
+    ap.add_argument("--check-cache", action="store_true", required=True)
+    ap.parse_args(argv)
+    setup_logging()
+    cfg = load_config()
+    n, bad = check_cache(cfg)
+    print(f"{len(bad)} of {n} cached files miss minutes from {' to '.join(cfg['intraday']['required_minutes'])} "
+          "Sydney.")
+    folder = resolve(cfg, "cache") / MODULE
+    for name, gaps in bad.items():
+        print(f"  {name}: {', '.join(gaps)} ({'flagged' if _flag_path(folder / name).exists() else 'NOT FLAGGED'})")
+
+
+if __name__ == "__main__":
+    main()

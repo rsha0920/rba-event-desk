@@ -25,6 +25,23 @@ src/yields.py
 src/intraday.py
     fetch_event_bars(decision_date, instrument, cfg) -> DataFrame   BAR_COLS (cached)
     compute_reactions(events, cfg) -> tuple[DataFrame, DataFrame]   INTRADAY_COLS
+
+Phase 3: plain dicts with only JSON types (dates as YYYY-MM-DD, blanks as None)
+-------------------------------------------------------------------------------
+src/priced.py
+    price_meeting(decision_date, cfg, asof=None, today=None) -> dict   PRICED_KEYS
+        asof: last calendar day whose snapshot may be used. Always also strictly
+        before decision_date. today: date the age is measured from.
+src/scenarios.py
+    load_scenarios(path) -> list[dict]                                 SCENARIO_KEYS
+        Raises ValueError on any TODO, blank, or probabilities not summing to 1.
+    evaluate(scenarios, data, decision_date, cfg) -> dict              VIEW_KEYS
+        data is events.csv. Only usable rows strictly before decision_date count.
+src/trade.py
+    load_trade(path) -> dict                                           TRADE_KEYS
+    build_trade(trade, view, data, decision_date, cfg) -> dict         PLAN_KEYS
+src/note.py      build and freeze notes/<date>/
+src/review.py    verify the hash, compute P&L, append TRACK_COLS
 """
 from __future__ import annotations
 
@@ -106,6 +123,69 @@ INTRADAY_COLS = {
     # mean of (ask close - bid close) / mid close over 14:25 to 14:35, in bps
     **{f"{i}_spread_bps": "float64" for i in INSTRUMENTS},
     **{f"{i}_baseline": "float64" for i in INSTRUMENTS},  # mid price at 14:25
+}
+
+TODO = "TODO"  # marks anything only the user may fill in
+SAMPLES = ("later", "full")  # decisions from slopes_from, and all. "later" is the headline
+
+PRICED_KEYS = (
+    "decision_date", "effective_date", "snapshot_date", "snapshot_age_days",
+    "snapshot_stale",        # too old, or a curve that has stopped moving
+    "target_rate",           # cash rate target before the meeting, %
+    "basis_month", "basis_contract_rate", "basis_target_rate", "basis_snapshot_date",
+    "basis_source", "contract_source",        # A (3 decimals) or B (2 decimals)
+    "basis_bps",             # contract for a month with no rate change, less the target in that month
+    "pre_rate",              # target_rate + basis, %
+    "method",                # scaled or next_month
+    "contract_used", "contract_rate", "n_days", "days_before", "days_from",
+    "post_rate",             # implied average rate from the effective date, %
+    "priced_bps",            # (post_rate - pre_rate) * 100
+    "implied_move",          # cut / hike / none
+    "implied_probability",   # |priced_bps| / 25, None when over 1
+    "path",                  # [{horizon_m, contract_month, rate, priced_bps against pre_rate}]
+    "warnings",              # list of str
+)
+SCENARIO_KEYS = ("name", "probability", "new_cash_rate", "path_change_bps", "reasoning")
+# A move is {expected_bps, lo_bps, hi_bps, n}. expected_bps is slope * path change.
+# The interval also holds the intercept, slope uncertainty and residual scatter.
+VIEW_KEYS = (
+    "decision_date", "level", "window",  # window: such as "14:25 to 15:00", Sydney
+    "fits",        # [{instrument, sample, n, first_date, last_date, slope, slope_lo, slope_hi,
+                   #   intercept, r2, resid_sd_bps, loo_covered, loo_n,
+                   #   x_min, x_max: range of path changes seen, in bps, fragile: bool}]
+    "scenarios",   # [SCENARIO_KEYS plus moves[instrument][sample] = a move, and seen = {at_least,
+                   #   same_direction, n}: later path surprises at least as large as path_change_bps]
+    "weighted",    # weighted[instrument][sample] = a move, interval of the scenario mixture
+    "weighted_path_change_bps",
+)
+TRADE_KEYS = ("instrument", "direction", "entry_time", "stop_bps", "target_bps", "exit_time")
+DIRECTIONS = {"long": 1, "short": -1, "none": 0}
+PLAN_KEYS = (
+    *TRADE_KEYS,
+    "decision",              # TRADE or NO TRADE
+    "no_trade_reasons",      # list of str, empty for TRADE
+    "notional_aud", "notional_capped",
+    "risk_aud",              # planned loss, if the stop fills at its level
+    "stressed_bps", "stressed_aud",  # loss if the worst past gap came again, never below the planned loss
+    "stressed_date", "stressed_n", "stressed_warning",
+    "cost_bps", "cost_aud", "cost_n",         # round trip = one full event-window spread
+    "expected_move_bps",     # probability-weighted, headline sample, signed for the direction
+    "expected_net_bps",      # min(expected_move_bps - cost_bps, target_bps)
+    "reward_to_risk",        # expected_net_bps / stop_bps. Fills at stop and target already hold the spread
+    "target_to_stop",        # target_bps / stop_bps, for information
+    "replay",                # rows of trade.replay_table
+)
+TRACK_COLS = {  # notes/track_record.csv, append only
+    KEY: "str", "revision": "int64", "reviewed_utc": "str", "frozen_utc": "str",
+    "sha256": "str", "decision": "str", "instrument": "str", "direction": "str",
+    "notional_aud": "float64", "entry_price": "float64", "exit_price": "float64",
+    "exit_utc": "str", "exit_reason": "str",       # stop / target / time / none
+    "pnl_total_aud": "float64", "pnl_direction_aud": "float64", "pnl_timing_aud": "float64",
+    "pnl_size_aud": "float64", "pnl_costs_aud": "float64",
+    "pnl_pessimistic_aud": "float64",  # total if a stop filled at its bar's worst price
+    "new_cash_rate": "float64", "path_surprise_bps": "float64",
+    "audusd_move_bps": "float64", "asx200_move_bps": "float64",
+    "audusd_in_interval": "str", "asx200_in_interval": "str",  # yes / no / blank
 }
 
 ISSUE_COLS = {KEY: DATE_DTYPE, "module": "str", "column": "str", "reason": "str"}

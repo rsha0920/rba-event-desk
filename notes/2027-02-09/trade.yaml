@@ -1,0 +1,13 @@
+# Paper trade for the RBA decision on 2027-02-09. Every choice is yours.
+# instrument: audusd or asx200. direction: long, short or none.
+# instrument starts at the default of audusd. ASX 200 is labelled fragile, see results/phase3.
+# With direction none, stop_bps and target_bps may be left blank.
+# stop_bps starts at the default of 30. Change it if you want to. Stops of 10 to 20 bps were hit
+# in roughly 40 to 70% of past meetings (results/phase3/stop_out_table.md has each count and n).
+# Times are Sydney clock times.
+instrument: audusd
+direction: TODO
+entry_time: "14:25"
+stop_bps: 30
+target_bps: TODO
+exit_time: "15:00"

@@ -1,0 +1,592 @@
+{
+  "decision_date": "2026-12-08",
+  "events_run": "20261224_213211",
+  "fits": [
+    {
+      "first_date": "2023-08-01",
+      "fragile": false,
+      "instrument": "audusd",
+      "intercept": -2.2209967279149425,
+      "last_date": "2026-11-03",
+      "loo_covered": 21,
+      "loo_n": 27,
+      "n": 27,
+      "r2": 0.35592864929908685,
+      "resid_sd_bps": 21.399237915943576,
+      "sample": "later",
+      "slope": 1.7124085669685754,
+      "slope_hi": 2.4509424574436447,
+      "slope_lo": 1.0721656887246163,
+      "x_max": 21.000000000000043,
+      "x_min": -18.000000000000014
+    },
+    {
+      "first_date": "2022-05-03",
+      "fragile": false,
+      "instrument": "audusd",
+      "intercept": -2.633653961933054,
+      "last_date": "2026-11-03",
+      "loo_covered": 32,
+      "loo_n": 40,
+      "n": 40,
+      "r2": 0.36025118708301285,
+      "resid_sd_bps": 26.04556706283324,
+      "sample": "full",
+      "slope": 1.22460214642131,
+      "slope_hi": 1.874798621229046,
+      "slope_lo": 0.8419033459242943,
+      "x_max": 37.999999999999986,
+      "x_min": -53.49999999999997
+    },
+    {
+      "first_date": "2023-08-01",
+      "fragile": true,
+      "instrument": "asx200",
+      "intercept": 5.635071163514106,
+      "last_date": "2026-11-03",
+      "loo_covered": 21,
+      "loo_n": 27,
+      "n": 27,
+      "r2": 0.28066411304360706,
+      "resid_sd_bps": 16.911161937664488,
+      "sample": "later",
+      "slope": -1.137092066364954,
+      "slope_hi": -0.7368092314822121,
+      "slope_lo": -1.6380655790884375,
+      "x_max": 21.000000000000043,
+      "x_min": -18.000000000000014
+    },
+    {
+      "first_date": "2022-05-03",
+      "fragile": true,
+      "instrument": "asx200",
+      "intercept": 4.620789900540731,
+      "last_date": "2026-11-03",
+      "loo_covered": 30,
+      "loo_n": 40,
+      "n": 40,
+      "r2": 0.7049682400558861,
+      "resid_sd_bps": 18.90561426244931,
+      "sample": "full",
+      "slope": -1.8310677624824496,
+      "slope_hi": -1.602423048873645,
+      "slope_lo": -2.0886064204455157,
+      "x_max": 37.999999999999986,
+      "x_min": -53.49999999999997
+    }
+  ],
+  "frozen_utc": "2026-12-24T10:42:55.330003+00:00",
+  "level": 0.8,
+  "mark": "REHEARSAL",
+  "plan": {
+    "cost_aud": 205.65653508882215,
+    "cost_bps": 2.0565653508882216,
+    "cost_n": 40,
+    "decision": "TRADE",
+    "direction": "long",
+    "entry_time": "14:25",
+    "exit_time": "15:00",
+    "expected_move_bps": 28.254741354981494,
+    "expected_net_bps": 26.198176004093273,
+    "instrument": "audusd",
+    "no_trade_reasons": [],
+    "notional_aud": 1000000.0,
+    "notional_capped": true,
+    "replay": [
+      {
+        "chosen": false,
+        "direction": "long",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -12.811579083797515,
+        "mean_pnl_bps": -0.6697920048846224,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 10.0,
+        "stop_hits": 28,
+        "stop_share": 0.7,
+        "stops_in_news_minute": 22,
+        "target_hits": 8,
+        "time_exits": 4,
+        "whipsaw_share": 0.2,
+        "whipsaws": 8,
+        "worst_pessimistic_pnl_bps": -87.90668367425258,
+        "worst_pnl_bps": -10.000000000001119
+      },
+      {
+        "chosen": false,
+        "direction": "short",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -11.427867471556885,
+        "mean_pnl_bps": -1.7236571256982736,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 10.0,
+        "stop_hits": 28,
+        "stop_share": 0.7,
+        "stops_in_news_minute": 18,
+        "target_hits": 6,
+        "time_exits": 6,
+        "whipsaw_share": 0.275,
+        "whipsaws": 11,
+        "worst_pessimistic_pnl_bps": -85.51391297790367,
+        "worst_pnl_bps": -10.000000000001119
+      },
+      {
+        "chosen": false,
+        "direction": "long",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -10.573685383973825,
+        "mean_pnl_bps": -1.1356391995959725,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 15.0,
+        "stop_hits": 20,
+        "stop_share": 0.5,
+        "stops_in_news_minute": 17,
+        "target_hits": 8,
+        "time_exits": 12,
+        "whipsaw_share": 0.075,
+        "whipsaws": 3,
+        "worst_pessimistic_pnl_bps": -87.90668367425258,
+        "worst_pnl_bps": -15.000000000000568
+      },
+      {
+        "chosen": false,
+        "direction": "short",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -11.478216596750439,
+        "mean_pnl_bps": -0.08275471897303817,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 15.0,
+        "stop_hits": 21,
+        "stop_share": 0.525,
+        "stops_in_news_minute": 17,
+        "target_hits": 9,
+        "time_exits": 10,
+        "whipsaw_share": 0.15,
+        "whipsaws": 6,
+        "worst_pessimistic_pnl_bps": -93.28228332753153,
+        "worst_pnl_bps": -15.000000000000568
+      },
+      {
+        "chosen": true,
+        "direction": "long",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -9.458207721610712,
+        "mean_pnl_bps": -2.3856391995960564,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 20.0,
+        "stop_hits": 19,
+        "stop_share": 0.475,
+        "stops_in_news_minute": 16,
+        "target_hits": 9,
+        "time_exits": 12,
+        "whipsaw_share": 0.05,
+        "whipsaws": 2,
+        "worst_pessimistic_pnl_bps": -87.90668367425258,
+        "worst_pnl_bps": -20.00000000000113
+      },
+      {
+        "chosen": true,
+        "direction": "short",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -10.289348637063295,
+        "mean_pnl_bps": -0.45236181159144484,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 20.0,
+        "stop_hits": 18,
+        "stop_share": 0.45,
+        "stops_in_news_minute": 11,
+        "target_hits": 10,
+        "time_exits": 12,
+        "whipsaw_share": 0.1,
+        "whipsaws": 4,
+        "worst_pessimistic_pnl_bps": -93.28228332753153,
+        "worst_pnl_bps": -20.000000000000018
+      },
+      {
+        "chosen": false,
+        "direction": "long",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -8.959183296139845,
+        "mean_pnl_bps": -4.941137395609085,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 30.0,
+        "stop_hits": 16,
+        "stop_share": 0.4,
+        "stops_in_news_minute": 10,
+        "target_hits": 9,
+        "time_exits": 15,
+        "whipsaw_share": 0.0,
+        "whipsaws": 0,
+        "worst_pessimistic_pnl_bps": -87.90668367425258,
+        "worst_pnl_bps": -30.000000000001137
+      },
+      {
+        "chosen": false,
+        "direction": "short",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -7.073489270763122,
+        "mean_pnl_bps": 0.09416985382432212,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 30.0,
+        "stop_hits": 11,
+        "stop_share": 0.275,
+        "stops_in_news_minute": 8,
+        "target_hits": 11,
+        "time_exits": 18,
+        "whipsaw_share": 0.025,
+        "whipsaws": 1,
+        "worst_pessimistic_pnl_bps": -93.28228332753153,
+        "worst_pnl_bps": -30.000000000001137
+      },
+      {
+        "chosen": false,
+        "direction": "long",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -8.27782292775861,
+        "mean_pnl_bps": -5.958648095202162,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 40.0,
+        "stop_hits": 11,
+        "stop_share": 0.275,
+        "stops_in_news_minute": 4,
+        "target_hits": 9,
+        "time_exits": 20,
+        "whipsaw_share": 0.0,
+        "whipsaws": 0,
+        "worst_pessimistic_pnl_bps": -87.90668367425258,
+        "worst_pnl_bps": -40.000000000000036
+      },
+      {
+        "chosen": false,
+        "direction": "short",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -4.403605468915383,
+        "mean_pnl_bps": 0.7970199423587017,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 40.0,
+        "stop_hits": 7,
+        "stop_share": 0.175,
+        "stops_in_news_minute": 6,
+        "target_hits": 12,
+        "time_exits": 21,
+        "whipsaw_share": 0.0,
+        "whipsaws": 0,
+        "worst_pessimistic_pnl_bps": -93.28228332753153,
+        "worst_pnl_bps": -40.000000000000036
+      },
+      {
+        "chosen": false,
+        "direction": "long",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -8.866203690601122,
+        "mean_pnl_bps": -7.576278807981035,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 50.0,
+        "stop_hits": 8,
+        "stop_share": 0.2,
+        "stops_in_news_minute": 1,
+        "target_hits": 9,
+        "time_exits": 23,
+        "whipsaw_share": 0.0,
+        "whipsaws": 0,
+        "worst_pessimistic_pnl_bps": -87.90668367425258,
+        "worst_pnl_bps": -50.00000000000115
+      },
+      {
+        "chosen": false,
+        "direction": "short",
+        "gap_fills": 0,
+        "mean_pessimistic_pnl_bps": -4.730341839341011,
+        "mean_pnl_bps": -0.9529800576413823,
+        "minutes_without_bar": 0,
+        "n": 40,
+        "n_flagged": 0,
+        "n_past": 40,
+        "stop_bps": 50.0,
+        "stop_hits": 7,
+        "stop_share": 0.175,
+        "stops_in_news_minute": 6,
+        "target_hits": 12,
+        "time_exits": 21,
+        "whipsaw_share": 0.0,
+        "whipsaws": 0,
+        "worst_pessimistic_pnl_bps": -93.28228332753153,
+        "worst_pnl_bps": -50.00000000000115
+      }
+    ],
+    "reward_to_risk": 1.3099088002046637,
+    "risk_aud": 2000.0,
+    "stop_bps": 20.0,
+    "stressed_aud": 8790.668367425256,
+    "stressed_bps": 87.90668367425258,
+    "stressed_date": "2022-10-04",
+    "stressed_n": 40,
+    "stressed_warning": false,
+    "target_bps": 30.0,
+    "target_to_stop": 1.5
+  },
+  "priced": {
+    "basis_bps": -1.0,
+    "basis_contract_rate": 4.59,
+    "basis_month": "2026-10-01",
+    "basis_snapshot_date": "2026-10-31",
+    "basis_source": "B",
+    "basis_target_rate": 4.6,
+    "contract_rate": 4.845,
+    "contract_source": "A",
+    "contract_used": "2026-12-01",
+    "days_before": 8,
+    "days_from": 23,
+    "decision_date": "2026-12-08",
+    "effective_date": "2026-12-09",
+    "implied_move": "hike",
+    "implied_probability": 0.026956521599999998,
+    "method": "scaled",
+    "n_days": 31,
+    "path": [
+      {
+        "contract_month": "2027-03-01",
+        "horizon_m": 3,
+        "priced_bps": 0.0,
+        "rate": 4.84
+      },
+      {
+        "contract_month": "2027-06-01",
+        "horizon_m": 6,
+        "priced_bps": -9.5,
+        "rate": 4.745
+      },
+      {
+        "contract_month": "2027-09-01",
+        "horizon_m": 9,
+        "priced_bps": -25.5,
+        "rate": 4.585
+      },
+      {
+        "contract_month": "2027-12-01",
+        "horizon_m": 12,
+        "priced_bps": -41.5,
+        "rate": 4.425
+      }
+    ],
+    "post_rate": 4.84673913,
+    "pre_rate": 4.84,
+    "priced_bps": 0.67391304,
+    "snapshot_age_days": 1,
+    "snapshot_date": "2026-12-07",
+    "snapshot_stale": false,
+    "target_rate": 4.85,
+    "warnings": []
+  },
+  "rehearsal": true,
+  "scenarios": [
+    {
+      "moves": {
+        "asx200": {
+          "full": {
+            "expected_bps": 9.155338812412248,
+            "hi_bps": 41.29670865207484,
+            "lo_bps": -11.772732148938996,
+            "n": 40
+          },
+          "later": {
+            "expected_bps": 5.685460331824769,
+            "hi_bps": 30.354180472375617,
+            "lo_bps": -18.884460763788937,
+            "n": 27
+          }
+        },
+        "audusd": {
+          "full": {
+            "expected_bps": -6.1230107321065494,
+            "hi_bps": 31.297912333058342,
+            "lo_bps": -38.39959985352863,
+            "n": 40
+          },
+          "later": {
+            "expected_bps": -8.562042834842877,
+            "hi_bps": 12.468893959199397,
+            "lo_bps": -36.9595227969334,
+            "n": 27
+          }
+        }
+      },
+      "name": "REHEARSAL cut",
+      "new_cash_rate": 4.6,
+      "path_change_bps": -5.0,
+      "probability": 0.1,
+      "reasoning": "REHEARSAL placeholder, not a view",
+      "seen": {
+        "at_least": 12,
+        "n": 27,
+        "same_direction": 6
+      }
+    },
+    {
+      "moves": {
+        "asx200": {
+          "full": {
+            "expected_bps": -32.95921972468409,
+            "hi_bps": -1.4694737681992485,
+            "lo_bps": -54.24983051252633,
+            "n": 40
+          },
+          "later": {
+            "expected_bps": -20.46765719456917,
+            "hi_bps": 5.686197745491166,
+            "lo_bps": -44.06300188419363,
+            "n": 27
+          }
+        },
+        "audusd": {
+          "full": {
+            "expected_bps": 22.04283863558358,
+            "hi_bps": 59.714760747980115,
+            "lo_bps": -9.937064345760929,
+            "n": 40
+          },
+          "later": {
+            "expected_bps": 30.823354205434356,
+            "hi_bps": 58.030557280653404,
+            "lo_bps": -0.669587560018526,
+            "n": 27
+          }
+        }
+      },
+      "name": "REHEARSAL hold",
+      "new_cash_rate": 4.85,
+      "path_change_bps": 18.0,
+      "probability": 0.5,
+      "reasoning": "REHEARSAL placeholder, not a view",
+      "seen": {
+        "at_least": 3,
+        "n": 27,
+        "same_direction": 2
+      }
+    },
+    {
+      "moves": {
+        "asx200": {
+          "full": {
+            "expected_bps": -36.62135524964899,
+            "hi_bps": -5.187334622368252,
+            "lo_bps": -57.94122327782381,
+            "n": 40
+          },
+          "later": {
+            "expected_bps": -22.741841327299078,
+            "hi_bps": 3.713950099592454,
+            "lo_bps": -46.467096189603474,
+            "n": 27
+          }
+        },
+        "audusd": {
+          "full": {
+            "expected_bps": 24.492042928426198,
+            "hi_bps": 62.58329602366119,
+            "lo_bps": -7.655610128135194,
+            "n": 40
+          },
+          "later": {
+            "expected_bps": 34.24817133937151,
+            "hi_bps": 62.65085223897117,
+            "lo_bps": 2.1036000964095734,
+            "n": 27
+          }
+        }
+      },
+      "name": "REHEARSAL hike",
+      "new_cash_rate": 5.1,
+      "path_change_bps": 20.0,
+      "probability": 0.4,
+      "reasoning": "REHEARSAL placeholder, not a view",
+      "seen": {
+        "at_least": 1,
+        "n": 27,
+        "same_direction": 1
+      }
+    }
+  ],
+  "settings": {
+    "max_staleness_min": 5,
+    "reference_time": "15:00",
+    "standard_notional_aud": 1000000
+  },
+  "sha256": {
+    "note.md": "490b0cb1d9dc7b990e0c4c821312b033c152cd4fc9746eb32537669422b89b29",
+    "scenarios.yaml": "10d204f1c1594f9128b034fcfe7b6b2c89a91b3f05bbf0bf2c641aaa79d933fb",
+    "trade.yaml": "1b317b097428c6fe66a4996df7f9c9bd85390de2fc2aca980651322d5cded499"
+  },
+  "trade": {
+    "direction": "long",
+    "entry_time": "14:25",
+    "exit_time": "15:00",
+    "instrument": "audusd",
+    "stop_bps": 20.0,
+    "target_bps": 30.0
+  },
+  "weighted": {
+    "asx200": {
+      "full": {
+        "expected_bps": -30.212618080960418,
+        "hi_bps": 5.085131565158588,
+        "lo_bps": -54.94462636271264,
+        "n": 40
+      },
+      "later": {
+        "expected_bps": -18.762019095021742,
+        "hi_bps": 10.466303457444399,
+        "lo_bps": -42.60829333424695,
+        "n": 27
+      }
+    },
+    "audusd": {
+      "full": {
+        "expected_bps": 20.205935415951615,
+        "hi_bps": 56.79965010671323,
+        "lo_bps": -16.183380881161415,
+        "n": 40
+      },
+      "later": {
+        "expected_bps": 28.254741354981494,
+        "hi_bps": 58.98863004127711,
+        "lo_bps": -7.129064987480504,
+        "n": 27
+      }
+    }
+  },
+  "weighted_path_change_bps": 16.5,
+  "window": "14:25 to 15:00"
+}

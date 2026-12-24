@@ -1,0 +1,7 @@
+# REHEARSAL. REHEARSAL placeholder, not a view.
+instrument: audusd
+direction: long
+entry_time: '14:25'
+stop_bps: 20
+target_bps: 30
+exit_time: '15:00'

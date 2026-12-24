@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import json
 
 import numpy as np
 import pandas as pd
@@ -9,12 +10,16 @@ import pytest
 
 from src.intraday import (
     DownloadError,
+    IncompleteBars,
     cache_path,
+    check_cache,
     clean_bars,
     compute_reactions,
     event_reaction,
     fetch_event_bars,
     fetch_raw,
+    missing_minutes,
+    require_minutes,
 )
 from src.schema import BAR_COLS, INTRADAY_COLS, ISSUE_COLS, KEY, load_config, sydney_to_utc
 
@@ -271,3 +276,133 @@ def test_issues_separate_failure_from_no_data(cfg, act, words):
     assert blanks == [c for c in INTRADAY_COLS if c.startswith("asx200_")]
     assert sorted(issues["column"]) == sorted(blanks)
     assert issues["reason"].str.startswith(words).all()
+
+
+# ---- missing minutes ------------------------------------------------------
+class GappyFeed(FakeFeed):
+    """Leaves out the given Sydney minutes for the first ``bad`` downloads of each side."""
+
+    def __init__(self, minutes, bad=10**6, day=SUMMER):
+        super().__init__(day=day)
+        self.minutes, self.bad = minutes, bad
+
+    def __call__(self, *args):
+        df = super().__call__(*args)
+        if len(self.calls) > 2 * self.bad:
+            return df
+        clock = df["ts_utc"].dt.tz_convert("Australia/Sydney").dt.strftime("%H:%M")
+        return df[~clock.isin(self.minutes)]
+
+
+quiet = lambda s: None  # noqa: E731
+
+
+def flag_of(day, cfg):
+    path = cache_path(day, "asx200", cfg).with_suffix(".gaps.json")
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+@pytest.mark.parametrize("day", [SUMMER, WINTER])
+@pytest.mark.parametrize("minute, strict, replay, flagged", [
+    ("14:19", False, False, False), ("14:20", True, False, True), ("14:29", True, False, True),
+    ("14:30", True, True, False), ("14:59", True, True, False), ("15:00", True, False, False),
+    ("15:04", True, False, False), ("15:05", False, False, False)])
+def test_each_job_has_its_own_window(cfg, day, minute, strict, replay, flagged):
+    bars = fetch_event_bars(day, "asx200", cfg, GappyFeed([minute], day=day), quiet)
+    for window, hit in (("required_minutes", strict), ("replay_minutes", replay), ("replay_flag_minutes", flagged)):
+        assert missing_minutes(bars, day, cfg, window) == ([minute] if hit else [])
+        if hit:
+            with pytest.raises(IncompleteBars, match=minute):
+                require_minutes(bars, day, "asx200", cfg, window)
+        else:
+            require_minutes(bars, day, "asx200", cfg, window)
+    assert (flag_of(day, cfg) is not None) is strict
+
+
+def test_a_feed_gap_is_retried_then_saved_unfilled_with_a_flag(cfg):
+    feed = GappyFeed(["14:31", "14:32"])
+    first = fetch_event_bars(SUMMER, "asx200", cfg, feed, quiet)
+    calls = len(feed.calls)
+    assert calls == 2 * (cfg["intraday"]["retries"] + 1)
+    assert flag_of(SUMMER, cfg)["missing"] == ["14:31", "14:32"] and flag_of(SUMMER, cfg)["flag"] == "feed gap"
+    again = fetch_event_bars(SUMMER, "asx200", cfg, feed, quiet)
+    assert len(feed.calls) == calls and len(again) == 208  # reused, and still two bars short
+    pd.testing.assert_frame_equal(first, again)
+    assert check_cache(cfg)[1] == {cache_path(SUMMER, "asx200", cfg).name: ["14:31", "14:32"]}
+
+
+def test_a_retry_that_fills_the_gap_is_saved_without_a_flag(cfg):
+    bars = fetch_event_bars(SUMMER, "asx200", cfg, GappyFeed(["14:31"], bad=1), quiet)
+    assert len(bars) == 210 and cache_path(SUMMER, "asx200", cfg).exists() and flag_of(SUMMER, cfg) is None
+
+
+def test_gaps_that_keep_changing_are_refused_and_not_saved(cfg):
+    n = iter(range(30, 60))
+    feeds = [GappyFeed([f"14:{next(n)}"]) for _ in range(cfg["intraday"]["retries"] + 1)]
+    calls = iter(range(100))
+    with pytest.raises(IncompleteBars, match="not the same ones"):
+        fetch_event_bars(SUMMER, "asx200", cfg, lambda *a: feeds[next(calls) // 2](*a), quiet)
+    assert not cache_path(SUMMER, "asx200", cfg).exists() and flag_of(SUMMER, cfg) is None
+
+
+def test_a_cached_gap_without_a_matching_flag_is_downloaded_again(cfg):
+    path = cache_path(SUMMER, "asx200", cfg)
+    fetch_event_bars(SUMMER, "asx200", cfg, GappyFeed(["14:31"]), quiet)
+    flag = path.with_suffix(".gaps.json")
+    flag.write_text(flag.read_text().replace("14:31", "14:44"))
+    assert len(fetch_event_bars(SUMMER, "asx200", cfg, FakeFeed(), quiet)) == 210
+    assert not flag.exists()  # the new file has no gap
+
+
+def test_a_recent_gap_is_flagged_but_downloaded_again(cfg):
+    day = (pd.Timestamp.now(tz="Australia/Sydney") - pd.Timedelta(days=2)).date().isoformat()
+    assert len(fetch_event_bars(day, "asx200", cfg, GappyFeed(["14:31"], day=day), quiet)) == 209
+    assert flag_of(day, cfg)["missing"] == ["14:31"]
+    assert len(fetch_event_bars(day, "asx200", cfg, FakeFeed(day=day), quiet)) == 210
+    assert flag_of(day, cfg) is None
+
+
+@pytest.mark.parametrize("gap, blank", [(["14:31"], False), (["14:22", "14:23", "14:24"], False),
+                                        ([f"14:{m}" for m in range(19, 25)], True)])
+def test_reactions_follow_the_phase_1_staleness_rule_only(cfg, gap, blank):
+    def feed(inst, *args):
+        return (GappyFeed(gap) if inst == "asx200" else FakeFeed())(inst, *args)
+    frame, issues = compute_reactions(events(SUMMER), cfg, feed, quiet)
+    assert frame["asx200_to_1500_bps"].isna().all() == blank and frame["audusd_to_1500_bps"].notna().all()
+    assert issues.empty is not blank
+
+
+def clocks(first, last):
+    return pd.date_range(f"2024-01-01 {first}", f"2024-01-01 {last}", freq="1min").strftime("%H:%M").tolist()
+
+
+def age_flag(day, cfg):
+    """Make the flag look like it was written on the meeting day, so it is not settled."""
+    path = cache_path(day, "asx200", cfg).with_suffix(".gaps.json")
+    path.write_text(json.dumps({**json.loads(path.read_text()), "checked_utc": f"{day}T07:00:00+00:00"}))
+
+
+@pytest.mark.parametrize("cut", [clocks("14:40", "16:59"), clocks("13:30", "14:49"), clocks("15:03", "16:59")])
+def test_a_cut_off_download_is_not_a_feed_gap(cfg, cut):
+    fetch_event_bars(SUMMER, "asx200", cfg, GappyFeed(cut), quiet)
+    assert not cache_path(SUMMER, "asx200", cfg).exists() and flag_of(SUMMER, cfg) is None
+    assert len(fetch_event_bars(SUMMER, "asx200", cfg, FakeFeed(), quiet)) == 210
+
+
+@pytest.mark.parametrize("worse", [clocks("14:40", "16:59"), ["14:23", "14:41"], ["14:41"], clocks("13:30", "16:59")])
+def test_a_worse_download_never_replaces_the_cached_file(cfg, worse):
+    path = cache_path(SUMMER, "asx200", cfg)
+    fetch_event_bars(SUMMER, "asx200", cfg, GappyFeed(["14:23"]), quiet)
+    age_flag(SUMMER, cfg)
+    before = path.read_bytes()
+    assert len(fetch_event_bars(SUMMER, "asx200", cfg, GappyFeed(worse), quiet)) == 209
+    assert path.read_bytes() == before
+    assert len(fetch_event_bars(SUMMER, "asx200", cfg, FakeFeed(), quiet)) == 210
+
+
+@pytest.mark.parametrize("text", ["", "[]", '{"missing": ["14:31"]}',
+                                  '{"missing": ["14:31"], "checked_utc": "2026-12-24T00:00:00+00:00"}'])
+def test_an_unreadable_or_unlabelled_flag_is_not_trusted(cfg, text):
+    fetch_event_bars(SUMMER, "asx200", cfg, GappyFeed(["14:31"]), quiet)
+    cache_path(SUMMER, "asx200", cfg).with_suffix(".gaps.json").write_text(text)
+    assert len(fetch_event_bars(SUMMER, "asx200", cfg, FakeFeed(), quiet)) == 210

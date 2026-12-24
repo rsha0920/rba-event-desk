@@ -10,7 +10,7 @@ Positive surprise means hawkish. The path surprise is the 6-month contract. Inte
 - **The windows do not match.** Surprises span at least two days, AUD/USD and ASX 200 reactions span minutes. News outside the reaction window adds noise to the surprise.
 - **Futures dating changed in mid-2023.** For the first 14 decisions, futures run roughly from Friday's to Tuesday's settlement, while two-day yields run from Monday to Wednesday. From 2023-08-01 both run Monday to Wednesday. Yields for 2022-10-04 and 2023-10-03 start on the Friday, because the RBA published none for the Monday.
 - **The yield results are a consistency check, not a finding.** Futures and 2 or 3 year yields both price the expected cash rate over overlapping months and days, so a strong link is expected.
-- **Some path prices are settlement marks.** Of 17 usable decisions where last trades can be seen, the 6-month contract last traded before the decision in 10.
+- **Some path prices are settlement marks.** Of 17 usable decisions where last trades can be seen, the 6-month contract last traded before the decision in 10. Only 7 have a confirmed trade on or after the decision day, 4 of them on the day itself at an unknown time, and for the other 24 usable decisions nothing is known. The `traded` check below therefore cannot show that the results are free of this problem.
 - **The ASX 200 is a CFD**, not the cash index or the futures contract.
 - **"Usable" as a label** means it passed rules set before the regressions were run. It does not mean tradable.
 
@@ -117,7 +117,7 @@ The press conference rows use only decisions that had one.
 
 ## Sensitivity checks
 
-Added after the data were seen. `before` and `after` are either side of 2023-08-01. `traded` leaves out decisions whose 6-month contract is known to have last traded before the decision.
+Added after the data were seen. `before` and `after` are either side of 2023-08-01. `traded` leaves out decisions whose 6-month contract is known to have last traded before the decision. Despite its name, only 7 of the 31 decisions left have a confirmed trade on or after the decision day, and 4 of those were on the day itself, possibly before 14:30. The other 24 are unknown, so these rows are weak evidence about stale prices.
 
 | reaction | surprise | subset | n | per 10 bps | 95% interval |
 |---|---|---|---|---|---|
@@ -183,7 +183,7 @@ Both auditors were AI agents (Claude) given separate roles, not outside people. 
 | 3 | important | "Usable" could be read as a trading signal, though the surprise is only known the next day. | Stated at the top of this summary and in every row of playbook.csv. |
 | 4 | important | The mismatch between futures, yield and intraday windows was understated. | Stated at the top of this summary and in the README. |
 | 5 | important | The link between futures and 2 or 3 year yields is partly mechanical. | Described as a consistency check, not a finding. |
-| 6 | important | Some 6-month prices are settlement marks, not trades. | Last trade dates added to events.csv, and the `traded` check above. Path slopes barely change. |
+| 6 | important | Some 6-month prices are settlement marks, not trades. | Last trade dates added to events.csv, and the `traded` check above. Path slopes are similar (n = 31), but only 7 of those decisions have a confirmed trade on or after the decision day (4 on the day itself, possibly before 14:30) and 24 are unknown, so the check is weak evidence. Wording softened in Phase 3. |
 | 7 | minor | Permutation p-values assumed equal variance. | Studentised p-values added. No label changes. |
 | 8 | minor | The grid hid that every ASX 200 press conference interval includes zero. | Grid now shown by window. |
 | 9 | minor | Frozen curves described as "no missing data", CFD not mentioned, chart units differed from the tables, config overstated what was fixed in advance. | All corrected. |

@@ -1,0 +1,27 @@
+# Scenarios for the RBA meeting on 2027-02-09. Replace every TODO.
+# name             short and unique
+# probability      0 to 1, all scenarios must sum to 1
+# new_cash_rate    target after the meeting, in per cent
+# path_change_bps  your expected change in the 2027-08 futures contract, in bps, from the
+#                  day before the decision to the day after. Positive means higher rates.
+# reasoning        why, in your own words
+# Add or remove scenarios as needed.
+decision_date: 2027-02-09
+scenarios:
+  - name: TODO
+    probability: TODO
+    new_cash_rate: TODO
+    path_change_bps: TODO
+    reasoning: TODO
+
+  - name: TODO
+    probability: TODO
+    new_cash_rate: TODO
+    path_change_bps: TODO
+    reasoning: TODO
+
+  - name: TODO
+    probability: TODO
+    new_cash_rate: TODO
+    path_change_bps: TODO
+    reasoning: TODO

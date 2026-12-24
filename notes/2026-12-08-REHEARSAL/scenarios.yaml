@@ -1,0 +1,18 @@
+# REHEARSAL. REHEARSAL placeholder, not a view.
+decision_date: '2026-12-08'
+scenarios:
+- name: REHEARSAL cut
+  probability: 0.1
+  new_cash_rate: 4.6
+  path_change_bps: -5.0
+  reasoning: REHEARSAL placeholder, not a view
+- name: REHEARSAL hold
+  probability: 0.5
+  new_cash_rate: 4.85
+  path_change_bps: 18.0
+  reasoning: REHEARSAL placeholder, not a view
+- name: REHEARSAL hike
+  probability: 0.4
+  new_cash_rate: 5.1
+  path_change_bps: 20.0
+  reasoning: REHEARSAL placeholder, not a view

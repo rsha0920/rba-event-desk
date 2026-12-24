@@ -6,6 +6,7 @@ seed: 20261224
 paths:
   cache: data/cache
   outputs: outputs
+  notes: notes
   cash_rate_html: data/raw/cash_rate.html          # manual fallback
   asx_a_csv: data/raw/asx_a/ASX-COMBINED/ASX-COMBINED.csv
   asx_a_daily: data/raw/asx_a/ASX_DAILY_DATA       # dated raw files behind asx_a_csv
@@ -59,6 +60,12 @@ intraday:
   spread_window: ["14:25", "14:35"]
   max_staleness_min: 5
   max_workers: 4
+  # Each job has its own rule for missing minutes, from and to in Sydney bar start times.
+  # Slopes and scenarios use only max_staleness_min above, the Phase 1 rule.
+  required_minutes: ["14:20", "15:05"]     # strict: review of a live trade. Also decides what gets retried
+  replay_minutes: ["14:30", "15:00"]       # stop-out replay: must be whole
+  replay_flag_minutes: ["14:20", "14:30"]  # stop-out replay: gaps allowed, but counted
+  gap_settled_days: 7        # a feed gap checked this long after the meeting is not downloaded again
   retries: 3
   backoff_s: 2
   timestamp_check_dates: ["2022-10-04", "2023-05-02", "2025-07-08"]
@@ -87,3 +94,38 @@ analysis:
     bh_q: 0.10
     weak_p: 0.10
     max_loo_shift: 0.50      # largest leave-one-out change / full-sample slope
+
+# Phase 3. Set by the user or chosen before any replay was run, except where noted.
+meetings:
+  # Decision days from https://www.rba.gov.au/schedules-events/board-meeting-schedules.html
+  # read on 2026-12-24. The effective date is the next day.
+  scheduled: ["2027-02-09", "2027-03-23", "2027-05-04", "2027-06-22", "2027-08-10",
+              "2027-09-28", "2027-11-02", "2027-12-14"]
+
+priced:
+  max_snapshot_age_days: 3
+  move_bps: 25               # size of the one move in the two-outcome probability
+
+scenarios:
+  slopes_from: "2023-08-01"  # headline sample, futures and yield windows line up from here
+  window: to_1500
+  surprise: path_6m_bps
+  interval_level: 0.80
+  n_boot: 20000
+  probability_tolerance: 1.0e-6
+  fragile: [asx200]          # labelled fragile in the output, see results/phase3/asx200_gap_rules.md
+
+trade:
+  instrument: audusd         # default in trade.yaml
+  entry_time: "14:25"        # Sydney
+  exit_time: "15:00"
+  risk_budget_aud: 5000
+  max_notional_aud: 1000000  # lowered from 2.5m by the user after the Phase 3 audit
+  stressed_loss_warn_aud: 10000
+  stop_bps: 30               # default. 10 to 20 bps stops were hit in roughly 40 to 70% of past meetings
+  standard_notional_aud: 1000000
+  min_reward_to_risk: 1.0
+  replay_stops_bps: [10, 15, 20, 30, 40, 50]
+
+note:
+  freeze_deadline: "14:25"   # Sydney, decision day

@@ -11,7 +11,7 @@ Both auditors were AI agents (Claude) given separate roles, not outside people. 
 | 3 | important | "Usable" could be read as a trading signal, though the surprise is only known the next day. | Stated at the top of this summary and in every row of playbook.csv. |
 | 4 | important | The mismatch between futures, yield and intraday windows was understated. | Stated at the top of this summary and in the README. |
 | 5 | important | The link between futures and 2 or 3 year yields is partly mechanical. | Described as a consistency check, not a finding. |
-| 6 | important | Some 6-month prices are settlement marks, not trades. | Last trade dates added to events.csv, and the `traded` check above. Path slopes barely change. |
+| 6 | important | Some 6-month prices are settlement marks, not trades. | Last trade dates added to events.csv, and the `traded` check above. Path slopes are similar (n = 31), but only 7 of those decisions have a confirmed trade on or after the decision day (4 on the day itself, possibly before 14:30) and 24 are unknown, so the check is weak evidence. Wording softened in Phase 3. |
 | 7 | minor | Permutation p-values assumed equal variance. | Studentised p-values added. No label changes. |
 | 8 | minor | The grid hid that every ASX 200 press conference interval includes zero. | Grid now shown by window. |
 | 9 | minor | Frozen curves described as "no missing data", CFD not mentioned, chart units differed from the tables, config overstated what was fixed in advance. | All corrected. |
