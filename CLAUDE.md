@@ -15,7 +15,7 @@ Being correct and honest matters more than strong results.
 
 ## Status (2026-12-24)
 - Phase 1, event study: done, audited, committed (e422736). 43 decisions, 41 usable, 120 tests passing.
-- Phase 3, scenario pricer, trade note and post-meeting review: built, 369 tests passing, not committed.
+- Phase 3, scenario pricer, trade note and post-meeting review: done, 369 tests passing, committed (e938999).
   Rehearsed, audited in 3 rounds, no critical or important findings open. Paper only.
   Next meeting: decision 2027-02-09, effective 2027-02-10.
 
@@ -60,6 +60,8 @@ Phase 3 (set by the user)
 
 ## File map
     config.yaml             every setting, including the preset reliability rules
+    requirements.txt        packages the code imports, pinned
+    docs/meeting_week.md    meeting-week steps, rules and caveats (moved from the README)
     src/schema.py           column contract, config loading, Sydney to UTC conversion
     src/events.py           decisions from the RBA cash rate page
     src/futures.py          merged futures curve, decision and path surprises
@@ -90,7 +92,7 @@ Phase 3 (set by the user)
     python -m src.intraday --check-cache         # cached price files with missing minutes
     pytest -q
     git -C data/raw/asx_a pull                   # refresh futures, only when the user wants it
-    python -m src.priced 2027-02-09              # README has the full meeting-week order
+    python -m src.priced 2027-02-09              # docs/meeting_week.md has the full order
     python -m src.note build 2027-02-09          # then: note freeze, review (--rehearsal for past dates)
 
 ## Next steps
